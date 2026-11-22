@@ -21,7 +21,7 @@ import httpx
 import keyring
 from todoist_api_python.api import TodoistAPI
 
-from planner import TEXT, Item, render, split_due
+from planner import TEXT, Item, render, split_by_age, split_due
 
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -109,7 +109,16 @@ def update_journal(events):
 
 def write_journal(state):
     JOURNAL_STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-    Path(CFG["journal_file"]).write_text(journal_text(state), encoding="utf-8")
+    events, archive = state["events"], CFG.get("journal_archive_dir")
+    main = Path(CFG["journal_file"])
+    if archive:
+        events, months = split_by_age(events, date.today())
+        Path(archive).mkdir(parents=True, exist_ok=True)
+        for month, old in months.items():  # archives first: a crash here leaves the full journal in place
+            path, text = Path(archive) / f"{main.stem} {month}.md", journal_text({"events": old})
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                path.write_text(text, encoding="utf-8")
+    main.write_text(journal_text({"events": events}), encoding="utf-8")
 
 
 def journal_text(state):

@@ -27,6 +27,7 @@ Labels come in English (`"lang": "en"`) or Ukrainian (`"lang": "uk"`), set in `c
 - **Work in detail, personal in one line**, so habits and errands are seen but do not push work down.
 - **Closed log.** Every widget refresh appends new completions to a Markdown journal in your notes,
   so the notes know what was done even if nobody opened them for a week.
+  Set `journal_archive_dir` to keep 30 days there and older months in separate files.
 - **Never an empty plan that looks real.** Offline or token problems show the last snapshot with a ⚠️ line.
 
 ## Setup (Windows, ~15 min)

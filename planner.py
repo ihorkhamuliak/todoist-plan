@@ -60,6 +60,15 @@ def split_due(value, tz=None):
     return value.date(), value.strftime("%H:%M")
 
 
+def split_by_age(events, today, days=30):
+    """→ (events of the last `days` days, {"YYYY-MM": older events}): the journal stays small, the rest is archived."""
+    since = (today - timedelta(days=days)).isoformat()
+    recent, months = [], {}
+    for e in events:
+        (recent if e["at"][:10] >= since else months.setdefault(e["at"][:7], [])).append(e)
+    return recent, months
+
+
 def plan(items, today, days=3):
     """→ (overdue, {day: [items]} for today..today+days, undated top-level count)."""
     end = today + timedelta(days=days)

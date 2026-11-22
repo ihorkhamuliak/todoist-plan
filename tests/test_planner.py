@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from datetime import timezone, timedelta
-from planner import Item, overload, plan, render, split_due
+from planner import Item, overload, plan, render, split_by_age, split_due
 
 SUN = date(2026, 10, 4)
 NOW = datetime(2026, 10, 4, 21, 40)
@@ -169,6 +169,14 @@ class Overload(unittest.TestCase):
         first = render(self.day(TUE), d(19), NOW, work_project="Work").split("\n")[0]
         self.assertTrue(first.startswith("⚠️ ПЕРЕВАНТАЖЕНО: вт 20.10: "), first)
         self.assertIn("SQL ×3", first)
+
+
+class JournalRotation(unittest.TestCase):
+    def test_old_events_go_to_their_month_and_none_is_lost(self):
+        ev = [{"at": f"2026-{m}T10:00+02:00"} for m in ("10-18", "10-19", "09-18", "08-01")]
+        recent, months = split_by_age(ev, date(2026, 10, 19), days=1)
+        self.assertEqual(recent, ev[:2])
+        self.assertEqual(months, {"2026-09": [ev[2]], "2026-08": [ev[3]]})
 
 
 if __name__ == "__main__":
