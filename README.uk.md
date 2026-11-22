@@ -61,6 +61,7 @@ py todo.py brief
 | `todo.py add "TEXT" --section S [--due "Oct 6"] [--parent ID] [--p 1-3]` | нова задача, мітка `claude`, за замовчуванням P3 |
 | `todo.py close ID` | закрити |
 | `todo.py move ID "Oct 23"` | нова дата (англійською) або `"no date"` |
+| `todo.py rename ID "TEXT"` | перейменувати |
 
 ## Пастки Todoist API, на які ми наступили (жовтень 2026, API v1, SDK 4.0)
 

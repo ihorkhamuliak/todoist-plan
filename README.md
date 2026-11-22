@@ -61,6 +61,7 @@ Clicking it opens the Todoist app on Today.
 | `todo.py add "TEXT" --section S [--due "Oct 6"] [--parent ID] [--p 1-3]` | new task, label `claude`, P3 by default |
 | `todo.py close ID` | close |
 | `todo.py move ID "Oct 23"` | new date (English), or `"no date"` |
+| `todo.py rename ID "TEXT"` | rename a task |
 
 ## Todoist API traps we hit (Oct 2026, API v1, SDK 4.0)
 
