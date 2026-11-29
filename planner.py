@@ -86,7 +86,7 @@ def plan(items, today, days=3):
 
 
 # "~1,5 год", "30 хв", "2 h": the first one in the title is the task's own estimate, later ones are scope
-# ("45 хв треку (10 год, 4 курси)") or someone else's part ("~30 хв Claude + 5 хв Ігоря"). "~15-20 год" is a scope.
+# ("45 хв треку (10 год, 4 курси)") or someone else's part ("~30 хв Claude + 5 хв людини"). "~15-20 год" is a scope.
 ESTIMATE = re.compile(r"(?<![\d.,-])~?(\d+(?:[.,]\d+)?)\s*(год|хв|h|min)\b")
 WORD = re.compile(r"[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9]")  # SQL, LinkedIn, n8n: a topic planned twice shows as a repeat
 WHO = {"claude"}  # "~30 хв Claude" says who does it, not what the task is about
