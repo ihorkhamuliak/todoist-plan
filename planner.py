@@ -89,6 +89,7 @@ def plan(items, today, days=3):
 # ("45 хв треку (10 год, 4 курси)") or someone else's part ("~30 хв Claude + 5 хв Ігоря"). "~15-20 год" is a scope.
 ESTIMATE = re.compile(r"(?<![\d.,-])~?(\d+(?:[.,]\d+)?)\s*(год|хв|h|min)\b")
 WORD = re.compile(r"[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9]")  # SQL, LinkedIn, n8n: a topic planned twice shows as a repeat
+WHO = {"claude"}  # "~30 хв Claude" says who does it, not what the task is about
 
 
 def _minutes(text):
@@ -116,7 +117,7 @@ def overload(items, today, work_project=None, days=7, hours=8, count=8, repeat=3
         for i in group:
             for w in WORD.findall(i.content):
                 first.setdefault(w.lower(), w)
-            for w in {w.lower() for w in WORD.findall(i.content)}:
+            for w in {w.lower() for w in WORD.findall(i.content)} - WHO:
                 sections.setdefault(w, []).append(i.section)
         repeats = [f"{first[w]} ×{len(s)}" for w, s in sorted(sections.items(), key=lambda x: -len(x[1]))
                    if len(s) >= repeat and len(set(s)) > 1]
