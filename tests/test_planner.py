@@ -170,6 +170,11 @@ class Overload(unittest.TestCase):
         items = self.day([("Курс: 45 хв треку (10 год, 4 курси; темп 3×45)", JOB), ("Стенд, ~7,5 год", JOB)])
         self.assertIn("~8,2 год", overload(items, d(19), work_project="Work")[d(20)])
 
+    def test_who_does_it_is_not_a_topic(self):
+        # 29.11: "Claude ~30 хв" in three sections flagged every day as "Claude ×3"
+        items = self.day([("Бот (~30 хв Claude)", CLIENTS), ("Правила (Claude ~40 хв)", JOB), ("Стерти 7z (Claude, ~5 хв)", LEARN)])
+        self.assertEqual(overload(items, d(19), work_project="Work"), {})
+
     def test_brief_and_widget_show_the_warning_first(self):
         first = render(self.day(TUE), d(19), NOW, work_project="Work").split("\n")[0]
         self.assertTrue(first.startswith("⚠️ ПЕРЕВАНТАЖЕНО: вт 20.10: "), first)
