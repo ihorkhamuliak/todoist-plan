@@ -1,6 +1,6 @@
 """Planning logic: which tasks to show and how. No network here, so all of it is unit-tested."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 BULLET = {4: "●", 3: "◐", 2: "○"}  # Todoist API scale: 4 = P1 (red)
@@ -20,7 +20,8 @@ TEXT = {
                section="📂 СЕКЦІЯ «{s}» (сесія про {f}), далі за 3 дні:",
                section_bad="секція «{s}»: збігів {n}, треба рівно 1", at_removed=" (@ прибрано, інакше Todoist ріже слово)",
                created="створено `{id}` {c} · {d}", closed="закрито: {c}", moved="перенесено: {c} · {d}", renamed="перейменовано: {c}",
-               overload="⚠️ ПЕРЕВАНТАЖЕНО: {d}", tasks="{n} задач", est="~{h} год за оцінками", no_est="{n} без оцінки"),
+               overload="⚠️ ПЕРЕВАНТАЖЕНО: {d}", waiting="⏳ ЧЕКАЄ ТЕБЕ ({n}): рішення і «ок», які можеш дати лише ти",
+               waiting_none="⏳ ЧЕКАЄ ТЕБЕ: нічого", tasks="{n} задач", est="~{h} год за оцінками", no_est="{n} без оцінки"),
     "en": dict(days=["mon", "tue", "wed", "thu", "fri", "sat", "sun"], today="TODAY", overdue="OVERDUE", basic="ESSENTIALS",
                more="{n} more", late="−{n} d", closed_today="closed today: {n}", undated="no date: {n}",
                updated="updated {t}", today_word="today", nothing="nothing", no_date="no date",
@@ -34,7 +35,8 @@ TEXT = {
                section="📂 SECTION «{s}» (session about {f}), beyond 3 days:",
                section_bad="section «{s}»: {n} matches, need exactly 1", at_removed=" (@ removed, Todoist would cut the word)",
                created="created `{id}` {c} · {d}", closed="closed: {c}", moved="moved: {c} · {d}", renamed="renamed: {c}",
-               overload="⚠️ OVERLOADED: {d}", tasks="{n} tasks", est="~{h} h by estimates", no_est="{n} without one"),
+               overload="⚠️ OVERLOADED: {d}", waiting="⏳ WAITING ON YOU ({n}): decisions and approvals only you can give",
+               waiting_none="⏳ WAITING ON YOU: nothing", tasks="{n} tasks", est="~{h} h by estimates", no_est="{n} without one"),
 }
 
 
@@ -49,6 +51,7 @@ class Item:
     priority: int = 1
     parent_id: str | None = None
     recurring: bool = False
+    labels: list = field(default_factory=list)
 
 
 def split_due(value, tz=None):
@@ -160,6 +163,21 @@ def _lines(group, by_id, kids, with_ids, t):
         out.append(f"{BULLET.get(i.priority, '·')} {text(i, True)}")
         out += [f"   ↳ {text(c, False)}" for c in group if c.parent_id == i.id]
     return out
+
+
+def waiting_block(items, label, today, lang="uk"):
+    """Tasks with `label` (config "waiting_label"), any date: what only the owner can unblock. Overdue first, undated last."""
+    if not label:
+        return []
+    t = TEXT[lang]
+    mine = sorted((i for i in items if label in i.labels), key=lambda i: i.due or date.max)
+    if not mine:
+        return [t["waiting_none"]]
+    def when(i):
+        if not i.due:
+            return t["no_date"]
+        return t["late"].format(n=(today - i.due).days) if i.due < today else f"{i.due:%d.%m}"
+    return [t["waiting"].format(n=len(mine))] + [f"  · {i.content[:70]} · {when(i)} `{i.id}`" for i in mine]
 
 
 def _short(text, n=30):

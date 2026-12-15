@@ -22,7 +22,7 @@ import httpx
 import keyring
 from todoist_api_python.api import TodoistAPI
 
-from planner import TEXT, Item, render, split_by_age, split_due
+from planner import TEXT, Item, render, split_by_age, split_due, waiting_block
 
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -53,7 +53,7 @@ def fetch(client):
     for t in flat(client.get_tasks()):
         due, time = split_due(t.due.date if t.due else None)
         items.append(Item(t.id, t.content, projects.get(t.project_id, ""), sections.get(t.section_id, ""),
-                          due, time, t.priority, t.parent_id, bool(t.due and t.due.is_recurring)))
+                          due, time, t.priority, t.parent_id, bool(t.due and t.due.is_recurring), list(t.labels or [])))
     return items, projects
 
 
@@ -194,6 +194,7 @@ def main():
                 items = [i for i in items if a.section.lower() in i.section.lower()]
             print(render(items, today, now, days=a.days, with_ids=True, warning=warn, lang=LANG))
         else:  # closed + section first: the brief budget cuts from the tail, far days are cheapest to lose
+            print("\n".join(waiting_block(items, CFG.get("waiting_label", ""), today, LANG)))
             print("\n".join(closed_block(events, today)) if not (ev_warn or warn) else ev_warn or "")
             section = CFG["sections"].get(a.folder)
             if section:

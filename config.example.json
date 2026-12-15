@@ -1,6 +1,7 @@
 {
   "lang": "en",
   "work_project": "💼 Work",
+  "waiting_label": "waiting-on-you",
   "exclude": ["Ideas"],
   "widget_file": "widget.txt",
   "journal_file": "C:/path/to/notes/Todoist - closed log.md",
