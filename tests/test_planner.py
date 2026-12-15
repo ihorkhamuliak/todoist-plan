@@ -181,6 +181,32 @@ class Overload(unittest.TestCase):
         self.assertIn("SQL ×3", first)
 
 
+class WaitingOnYou(unittest.TestCase):
+    """Tasks with the config label (e.g. "waiting-on-you") go to one block at the top of the brief, whatever their date."""
+
+    def test_only_labelled_tasks_any_date_undated_last(self):
+        from planner import waiting_block
+        items = [Item("1", "deploy, needs your ok", "P", due=d(20), labels=["waiting"]),
+                 Item("2", "plain task", "P", due=d(4)),
+                 Item("3", "decide the price", "P", labels=["waiting", "phone"]),
+                 Item("4", "old approval", "P", due=d(1), labels=["waiting"])]
+        lines = waiting_block(items, "waiting", d(4))
+        self.assertIn("(3)", lines[0])
+        self.assertEqual([l.split("`")[1] for l in lines[1:]], ["4", "1", "3"])
+        self.assertIn("−3 дн", lines[1])
+
+    def test_empty_says_nothing_so_a_blind_block_is_visible(self):
+        from planner import waiting_block
+        self.assertEqual(waiting_block([Item("2", "plain", "P")], "waiting", d(4)), ["⏳ ЧЕКАЄ ТЕБЕ: нічого"])
+
+    def test_no_label_in_config_no_block(self):
+        from planner import waiting_block
+        self.assertEqual(waiting_block([Item("1", "x", "P", labels=["waiting"])], "", d(4)), [])
+
+    def test_item_from_old_cache_without_labels(self):
+        self.assertEqual(Item("1", "x", "P").labels, [])
+
+
 class JournalRotation(unittest.TestCase):
     def test_old_events_go_to_their_month_and_none_is_lost(self):
         ev = [{"at": f"2026-{m}T10:00+02:00"} for m in ("10-18", "10-19", "09-18", "08-01")]
