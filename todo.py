@@ -12,6 +12,7 @@ Token lives in Windows Credential Manager:  keyring  service "todoist", user "ap
   py todo.py close ID
   py todo.py move ID "Oct 23"          new date in English, or "no date"
   py todo.py rename ID "TEXT"          new title (in PowerShell put $ in single quotes, or it expands)
+  py todo.py label ID NAME             add a label, keep the others
 """
 import argparse, json, sys
 from datetime import date, datetime, timedelta, timezone
@@ -162,6 +163,7 @@ def main():
     p = sub.add_parser("close"); p.add_argument("id")
     p = sub.add_parser("move"); p.add_argument("id"); p.add_argument("due")
     p = sub.add_parser("rename"); p.add_argument("id"); p.add_argument("content")
+    p = sub.add_parser("label"); p.add_argument("id"); p.add_argument("name")
     a = ap.parse_args()
     today, now = date.today(), datetime.now()
 
@@ -232,6 +234,10 @@ def main():
     elif a.cmd == "rename":
         t = client.update_task(a.id, content=a.content.replace("@", ""))
         print(T["renamed"].format(c=t.content))
+    elif a.cmd == "label":  # adds to the task's labels, keeps the rest
+        t = client.get_task(a.id)
+        t = client.update_task(a.id, labels=sorted(set(t.labels) | {a.name}))
+        print(t.labels, t.content[:60])
 
 
 if __name__ == "__main__":
