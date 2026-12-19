@@ -6,6 +6,7 @@
   "widget_file": "widget.txt",
   "journal_file": "C:/path/to/notes/Todoist - closed log.md",
   "journal_archive_dir": "",
+  "journal_days": 30,
   "sections": {
     "client-project-folder": "🛠 Client projects",
     "job-search": "🎯 Job search"

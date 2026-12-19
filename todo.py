@@ -113,7 +113,7 @@ def write_journal(state):
     events, archive = state["events"], CFG.get("journal_archive_dir")
     main = Path(CFG["journal_file"])
     if archive:
-        events, months = split_by_age(events, date.today())
+        events, months = split_by_age(events, date.today(), CFG.get("journal_days", 30))
         Path(archive).mkdir(parents=True, exist_ok=True)
         for month, old in months.items():  # archives first: a crash here leaves the full journal in place
             path, text = Path(archive) / f"{main.stem} {month}.md", journal_text({"events": old})
